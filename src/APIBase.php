@@ -76,7 +76,7 @@ abstract class APIBase
      */
     public function create(array $_body): array
     {
-        return $this->send('POST', $this->createEndpoint(), json_encode($_body));
+        return $this->send('POST', $this->createEndpoint(), $this->encodeBody($_body));
     }
 
     /**
@@ -88,7 +88,23 @@ abstract class APIBase
      */
     public function update(string $_resource_id, array $_body): array
     {
-        return $this->send('PUT', $this->updateEndpoint() . $_resource_id, json_encode($_body));
+        return $this->send('PUT', $this->updateEndpoint() . $_resource_id, $this->encodeBody($_body));
+    }
+
+    /**
+     * Nunca enviar body vacío a Laudus: json_encode(false) por UTF-8 inválido provoca
+     * "The dto field is required".
+     */
+    private function encodeBody(array $_body): string
+    {
+        $json = json_encode($_body, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+        if ($json === false) {
+            throw new \InvalidArgumentException(
+                'No se pudo serializar el body de la API Laudus a JSON: ' . json_last_error_msg()
+            );
+        }
+
+        return $json;
     }
 
     /**
