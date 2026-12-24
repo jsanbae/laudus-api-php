@@ -63,7 +63,7 @@ class Cobros extends APIBase
 
     protected function deleteEndpoint(): string
     {
-        return '';
+        return 'https://api.laudus.cl/sales/receipts/';
     }
 
     public function Cobrar(array $_cobro): array
